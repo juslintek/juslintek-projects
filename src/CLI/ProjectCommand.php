@@ -1,13 +1,14 @@
 <?php declare(strict_types=1);
 
-namespace Gratis\Project\CLI;
+namespace Juslintek\Projects\CLI;
 
-use Gratis\Project\Settings;
+use Juslintek\Projects\ProjectSystem;
+use Juslintek\Projects\Settings;
 
 defined('ABSPATH') || exit;
 
 /**
- * WP-CLI commands for Gratis Project.
+ * WP-CLI commands for Juslintek Projects.
  */
 final class ProjectCommand {
 
@@ -24,14 +25,14 @@ final class ProjectCommand {
      */
     public function tasks($args, $assoc_args): void {
         unset($args);
-        $query = ['post_type' => 'gratis_task', 'numberposts' => 50];
+        $query = ['post_type' => ProjectSystem::CPT_TASK, 'numberposts' => 50];
         if (! empty($assoc_args['project'])) {
             // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- intentional CLI filter.
-            $query['meta_query'] = [['key' => '_project_id', 'value' => (int) $assoc_args['project']]];
+            $query['meta_query'] = [['key' => ProjectSystem::META_PROJECT_ID, 'value' => (int) $assoc_args['project']]];
         }
         if (! empty($assoc_args['status'])) {
             // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- intentional CLI filter.
-            $query['tax_query'] = [['taxonomy' => 'task_status', 'field' => 'slug', 'terms' => sanitize_key((string) $assoc_args['status'])]];
+            $query['tax_query'] = [['taxonomy' => ProjectSystem::TAX_STATUS, 'field' => 'slug', 'terms' => sanitize_key((string) $assoc_args['status'])]];
         }
 
         $tasks = get_posts($query);
@@ -42,9 +43,9 @@ final class ProjectCommand {
         $rows = array_map(static fn($t) => [
             'ID'       => $t->ID,
             'Title'    => $t->post_title,
-            'Status'   => implode(',', wp_get_object_terms($t->ID, 'task_status', ['fields' => 'slugs'])),
-            'Priority' => get_post_meta($t->ID, '_priority', true) ?: 'normal',
-            'Due'      => get_post_meta($t->ID, '_due_date', true) ?: '-',
+            'Status'   => implode(',', wp_get_object_terms($t->ID, ProjectSystem::TAX_STATUS, ['fields' => 'slugs'])),
+            'Priority' => get_post_meta($t->ID, ProjectSystem::META_PRIORITY, true) ?: 'normal',
+            'Due'      => get_post_meta($t->ID, ProjectSystem::META_DUE_DATE, true) ?: '-',
         ], $tasks);
         \WP_CLI\Utils\format_items('table', $rows, ['ID', 'Title', 'Status', 'Priority', 'Due']);
     }
@@ -67,21 +68,26 @@ final class ProjectCommand {
      * @when after_wp_load
      */
     public function add($args, $assoc_args): void {
-        $priority = sanitize_key((string) ($assoc_args['priority'] ?? Settings::defaultPriority()));
+        $title = sanitize_text_field((string) ($args[0] ?? ''));
+        if ('' === $title) {
+            \WP_CLI::error('Task title is required.');
+        }
+
+        $priority = ProjectSystem::sanitizePriority($assoc_args['priority'] ?? Settings::defaultPriority());
         $id       = wp_insert_post([
-            'post_type'   => 'gratis_task',
-            'post_title'  => sanitize_text_field((string) $args[0]),
+            'post_type'   => ProjectSystem::CPT_TASK,
+            'post_title'  => $title,
             'post_status' => 'publish',
             'meta_input'  => [
-                '_project_id' => (int) ($assoc_args['project'] ?? 0),
-                '_priority'   => $priority,
-                '_due_date'   => sanitize_text_field((string) ($assoc_args['due'] ?? '')),
+                ProjectSystem::META_PROJECT_ID => (int) ($assoc_args['project'] ?? 0),
+                ProjectSystem::META_PRIORITY   => $priority,
+                ProjectSystem::META_DUE_DATE   => sanitize_text_field((string) ($assoc_args['due'] ?? '')),
             ],
         ]);
         if (is_wp_error($id)) {
             \WP_CLI::error('Failed to create task.');
         }
-        wp_set_object_terms($id, ['todo'], 'task_status');
+        wp_set_object_terms($id, ['todo'], ProjectSystem::TAX_STATUS);
         \WP_CLI::success("Task #{$id} created.");
     }
 }

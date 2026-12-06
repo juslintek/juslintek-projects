@@ -1,6 +1,6 @@
-=== Gratis Project ===
+=== Juslintek Projects ===
 Contributors: juslintek
-Tags: project management, kanban, tasks, productivity, milestones
+Tags: project management, kanban, tasks, productivity
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.1
@@ -8,43 +8,39 @@ Stable tag: 1.0.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Project management with Kanban boards, tasks, and milestones.
+Project management with Kanban boards and tasks inside WordPress.
 
 == Description ==
 
-Project management with Kanban boards, tasks, and milestones.
-
-Part of the Gratis suite — a collection of free, no-upsell WordPress plugins.
+Juslintek Projects adds private project and task management to WordPress with a read-only Kanban board shortcode.
 
 **Features:**
 
-* Kanban board shortcode
-* Tasks with project, assignee, priority and due date
-* Status columns
-
-**Philosophy:**
-
-Everything is free. No "Pro" version, no locked features, no nag screens. Optional managed cloud services may be offered separately to cover infrastructure costs.
+* Private Projects (`jltek_project`) and Tasks (`jltek_task`) post types with REST exposure disabled
+* Kanban board shortcode `[juslintek_board]` (optional `project` ID attribute) grouped by status columns (`To Do`, `In Progress`, `Review`, `Done`)
+* Task metadata: linked project, assignee, priority (`low`, `normal`, `high`, `urgent`), and due date
+* Configurable default task priority under **Projects -> Settings**
+* WP-CLI commands (`wp juslintek-project tasks` and `wp juslintek-project add`)
 
 == Installation ==
 
-1. Upload the plugin folder to `/wp-content/plugins/`.
-2. Activate the plugin through the **Plugins** menu in WordPress.
-3. Configure it from its settings screen in the WordPress admin.
+1. Upload the `juslintek-projects` folder to `/wp-content/plugins/`, or upload the plugin ZIP through **Plugins -> Add New**.
+2. Activate **Juslintek Projects** from the **Plugins** menu in WordPress.
+3. Create projects and tasks under **Projects**, and embed boards on any page with `[juslintek_board]`.
 
 == Frequently Asked Questions ==
 
-= Is this plugin really free? =
+= How do I display a Kanban board on a page? =
 
-Yes. Everything is free — no "Pro" version, no locked features, and no nag screens. Optional managed cloud services may be offered separately to cover infrastructure costs.
+Add the `[juslintek_board]` shortcode to any post or page. To scope the board to a single project, pass its ID: `[juslintek_board project="123"]`.
 
 = Does this plugin make external HTTP requests? =
 
-No. This plugin runs entirely locally and does not phone home or send analytics.
+No. Juslintek Projects runs entirely locally and does not phone home or send telemetry.
 
 = Where do I get support? =
 
-Open an issue on the plugin's GitHub repository.
+Open an issue on the plugin's GitHub repository: https://github.com/juslintek/juslintek-projects.
 
 == Changelog ==
 
